@@ -1,18 +1,19 @@
-import { Controller, Post, Body } from '@nestjs/common';
+import { Controller, Post, Body, HttpCode } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { SignUpDto } from './dto/signup.dto';
+import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  @Post('signup')
-  async register(@Body() signupDto: SignUpDto) {
-    return this.authService.signUp(signupDto);
+  @Post('register')
+  async register(@Body() registerDto: RegisterDto) {
+    return this.authService.signUp(registerDto);
   }
 
   @Post('login')
+  @HttpCode(200) // override NestJS default 201 response for POST.
   async login(@Body() loginDto: LoginDto) {
     return this.authService.signIn(loginDto);
   }

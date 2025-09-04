@@ -13,7 +13,10 @@ import { UpdatePostDto } from './dto/update-post.dto';
 export class PostsService {
   constructor(@InjectModel(Post.name) private postModel: Model<PostDocument>) {}
 
-  async create(createPostDto: CreatePostDto, authorId: string): Promise<Post> {
+  async createPost(
+    createPostDto: CreatePostDto,
+    authorId: string,
+  ): Promise<Post> {
     const createdPost = new this.postModel({
       ...createPostDto,
       authorId: new Types.ObjectId(authorId),
@@ -21,11 +24,29 @@ export class PostsService {
     return createdPost.save();
   }
 
-  async findAll(): Promise<Post[]> {
-    return this.postModel.find().populate('authorId', 'username').exec();
+  async findAllPosts(
+    page = 1,
+    limit = 10,
+  ): Promise<{ posts: Post[]; total: number; page: number; pages: number }> {
+    const skip = (page - 1) * limit;
+
+    const [posts, total] = await Promise.all([
+      this.postModel
+        .find()
+        .populate('authorId', 'username')
+        .sort({ createdAt: -1 }) // Latest posts first.
+        .skip(skip)
+        .limit(limit)
+        .exec(),
+      this.postModel.countDocuments().exec(),
+    ]);
+
+    const pages = Math.ceil(total / limit);
+
+    return { posts, total, page, pages };
   }
 
-  async findOne(id: string): Promise<Post> {
+  async findOnePost(id: string): Promise<Post> {
     const post = await this.postModel
       .findById(id)
       .populate('authorId', 'username')
@@ -36,7 +57,7 @@ export class PostsService {
     return post;
   }
 
-  async update(
+  async editPost(
     id: string,
     updatePostDto: UpdatePostDto,
     userId: string,
@@ -54,7 +75,7 @@ export class PostsService {
     return post.save();
   }
 
-  async remove(id: string, userId: string) {
+  async deletePost(id: string, userId: string) {
     const post = await this.postModel.findById(id);
     if (!post) {
       throw new NotFoundException('Post not found!');

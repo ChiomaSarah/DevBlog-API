@@ -1,11 +1,11 @@
-import { IsString, MinLength } from 'class-validator';
+import { IsString, IsNotEmpty } from 'class-validator';
 
 export class CreatePostDto {
   @IsString()
-  @MinLength(1)
+  @IsNotEmpty()
   title: string;
 
   @IsString()
-  @MinLength(1)
+  @IsNotEmpty()
   content: string;
 }

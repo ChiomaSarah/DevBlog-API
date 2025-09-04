@@ -7,6 +7,7 @@ import {
   Patch,
   Post as HttpPost,
   UseGuards,
+  Query,
 } from '@nestjs/common';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
@@ -19,19 +20,19 @@ export class PostsController {
   constructor(private readonly posts: PostsService) {}
 
   @Get()
-  async all() {
-    return this.posts.findAll();
+  async getPosts(@Query('page') page: number, @Query('limit') limit: number) {
+    return this.posts.findAllPosts(page, limit);
   }
 
   @Get(':id')
-  async one(@Param('id') id: string) {
-    return this.posts.findOne(id);
+  async getPost(@Param('id') id: string) {
+    return this.posts.findOnePost(id);
   }
 
   @UseGuards(JwtAuthGuard)
   @HttpPost()
   async create(@Body() dto: CreatePostDto, @GetUser('userId') userId: string) {
-    return this.posts.create(dto, userId);
+    return this.posts.createPost(dto, userId);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -41,12 +42,12 @@ export class PostsController {
     @Body() dto: UpdatePostDto,
     @GetUser('userId') userId: string,
   ) {
-    return this.posts.update(id, dto, userId);
+    return this.posts.editPost(id, dto, userId);
   }
 
   @UseGuards(JwtAuthGuard)
   @Delete(':id')
   async remove(@Param('id') id: string, @GetUser('userId') userId: string) {
-    return this.posts.remove(id, userId);
+    return this.posts.deletePost(id, userId);
   }
 }

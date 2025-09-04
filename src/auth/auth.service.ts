@@ -8,7 +8,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import * as bcrypt from 'bcryptjs';
 import { JwtService } from '@nestjs/jwt';
-import { SignUpDto } from './dto/signup.dto';
+import { RegisterDto } from './dto/register.dto';
 import { User } from 'src/users/schemas/user.schema';
 import { UserType } from 'src/types';
 
@@ -20,9 +20,9 @@ export class AuthService {
   ) {}
 
   public async signUp(
-    signupDto: SignUpDto,
+    registerDto: RegisterDto,
   ): Promise<{ token: string; user: UserType }> {
-    const { username, password } = signupDto;
+    const { username, password } = registerDto;
 
     const existingUser = await this.userModel.findOne({ username });
     if (existingUser) {

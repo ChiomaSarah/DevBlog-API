@@ -1,62 +1,58 @@
-import 'reflect-metadata';
-import mongoose from 'mongoose';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from '../src/app.module';
+import { UsersService } from '../src/users/users.service';
+import { PostsService } from '../src/posts/posts.service';
 import * as bcrypt from 'bcryptjs';
 
-const MONGODB_URI = process.env.MONGODB_URI;
-if (!MONGODB_URI) {
-  console.error('Set MONGODB_URI in .env');
-  process.exit(1);
-}
+async function bootstrap() {
+  const app = await NestFactory.createApplicationContext(AppModule);
 
-async function run() {
-  await mongoose.connect(MONGODB_URI!);
-  console.log('Connected');
+  const usersService = app.get(UsersService);
+  const postsService = app.get(PostsService);
 
-  const db = mongoose.connection.db;
-
-  if (!db) {
-    throw new Error('Database connection is not available.');
-  }
-  const users = db.collection('users');
-  const posts = db.collection('posts');
-
-  // clear collections.
-  await users.deleteMany({});
-  await posts.deleteMany({});
-
-  const salt = await bcrypt.genSalt(10);
-  const hashed = await bcrypt.hash('password123', salt);
-
-  const user = await users.insertOne({
-    username: 'testuser',
-    password: hashed,
-    createdAt: new Date(),
-    updatedAt: new Date(),
+  // Create a seed user.
+  const hashedPassword = await bcrypt.hash('password123', 10);
+  const user = await usersService.create({
+    username: 'seed-user',
+    password: hashedPassword,
   });
-  const userId = user.insertedId;
 
-  await posts.insertMany([
-    {
-      title: 'Welcome to Dev-Blog',
-      content: 'This is the first post.',
-      author: userId,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    {
-      title: 'Second Post',
-      content: 'Another entry to show listing.',
-      author: userId,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
+  console.log('Created seed user:', user.username);
+
+  // Create some sample posts.
+  const posts = await Promise.all([
+    postsService.createPost(
+      {
+        title: 'Getting Started with NestJS',
+        content:
+          'NestJS is a progressive Node.js framework for building efficient, reliable and scalable server-side applications.',
+      },
+      user._id.toString(),
+    ),
+    postsService.createPost(
+      {
+        title: 'Understanding MongoDB with Mongoose',
+        content:
+          'Mongoose provides a straight-forward, schema-based solution to model your application data.',
+      },
+      user._id.toString(),
+    ),
+    postsService.createPost(
+      {
+        title: 'Authentication in NestJS using JWT',
+        content:
+          'JSON Web Tokens are an open, industry standard RFC 7519 method for representing claims securely between two parties.',
+      },
+      user._id.toString(),
+    ),
   ]);
 
-  console.log('Seeded: user testuser / password password123');
-  process.exit(0);
+  console.log(`Created ${posts.length} sample posts`);
+
+  await app.close();
 }
 
-run().catch((err) => {
-  console.error(err);
+bootstrap().catch((err) => {
+  console.error('Seeding failed:', err);
   process.exit(1);
 });
