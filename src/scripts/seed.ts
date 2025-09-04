@@ -1,8 +1,8 @@
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from '../src/app.module';
-import { UsersService } from '../src/users/users.service';
-import { PostsService } from '../src/posts/posts.service';
 import * as bcrypt from 'bcryptjs';
+import { AppModule } from 'src/app.module';
+import { PostsService } from 'src/posts/posts.service';
+import { UsersService } from 'src/users/users.service';
 
 async function bootstrap() {
   const app = await NestFactory.createApplicationContext(AppModule);
