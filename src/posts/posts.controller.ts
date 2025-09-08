@@ -31,18 +31,18 @@ export class PostsController {
 
   @UseGuards(JwtAuthGuard)
   @HttpPost()
-  async create(@Body() dto: CreatePostDto, @GetUser('userId') userId: string) {
-    return this.posts.createPost(dto, userId);
+  async create(@Body() data: CreatePostDto, @GetUser('userId') userId: string) {
+    return this.posts.createPost(data, userId);
   }
 
   @UseGuards(JwtAuthGuard)
   @Patch(':id')
   async update(
     @Param('id') id: string,
-    @Body() dto: UpdatePostDto,
+    @Body() data: UpdatePostDto,
     @GetUser('userId') userId: string,
   ) {
-    return this.posts.editPost(id, dto, userId);
+    return this.posts.editPost(id, data, userId);
   }
 
   @UseGuards(JwtAuthGuard)

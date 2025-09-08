@@ -13,12 +13,9 @@ import { UpdatePostDto } from './dto/update-post.dto';
 export class PostsService {
   constructor(@InjectModel(Post.name) private postModel: Model<PostDocument>) {}
 
-  async createPost(
-    createPostDto: CreatePostDto,
-    authorId: string,
-  ): Promise<Post> {
+  async createPost(data: CreatePostDto, authorId: string): Promise<Post> {
     const createdPost = new this.postModel({
-      ...createPostDto,
+      ...data,
       authorId: new Types.ObjectId(authorId),
     });
     return createdPost.save();

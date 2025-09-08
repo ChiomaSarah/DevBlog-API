@@ -12,7 +12,7 @@ async function bootstrap() {
 
   // Create a seed user.
   const hashedPassword = await bcrypt.hash('password123', 10);
-  const user = await usersService.create({
+  const user = await usersService.createUser({
     username: 'seed-user',
     password: hashedPassword,
   });
