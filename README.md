@@ -51,6 +51,8 @@ npm install
 ```
 
 ## Database Seeding
+Make sure MongoDB is running and your `.env` is configured.  
+Then run:
 ```bash
 npm run seed
 ```
