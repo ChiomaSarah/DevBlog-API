@@ -50,6 +50,11 @@ cd DevBlog-API
 npm install
 ```
 
+## Database Seeding
+```bash
+npm run seed
+```
+
 ## Running Locally
 ```bash
 npm run start:dev
