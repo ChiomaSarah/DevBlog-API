@@ -1,21 +1,19 @@
-import { LoginDto } from './dto/login.dto';
 import {
   ConflictException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import * as bcrypt from 'bcryptjs';
 import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcryptjs';
 import { RegisterDto } from './dto/register.dto';
-import { User } from 'src/users/schemas/user.schema';
+import { LoginDto } from './dto/login.dto';
+import { UsersService } from 'src/users/users.service';
 import { UserType } from 'src/types';
 
 @Injectable()
 export class AuthService {
   constructor(
-    @InjectModel(User.name) private userModel: Model<User>,
+    private usersService: UsersService,
     private jwtService: JwtService,
   ) {}
 
@@ -24,7 +22,7 @@ export class AuthService {
   ): Promise<{ token: string; user: UserType }> {
     const { username, password } = registerDto;
 
-    const existingUser = await this.userModel.findOne({ username });
+    const existingUser = await this.usersService.findByUsername(username);
     if (existingUser) {
       throw new ConflictException(
         'Username taken! Try a name unique to only you.',
@@ -32,7 +30,8 @@ export class AuthService {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await this.userModel.create({
+
+    const user = await this.usersService.create({
       username,
       password: hashedPassword,
     });
@@ -53,7 +52,7 @@ export class AuthService {
   ): Promise<{ token: string; user: UserType }> {
     const { username, password } = loginDto;
 
-    const user = await this.userModel.findOne({ username });
+    const user = await this.usersService.findByUsername(username);
     if (!user) {
       throw new UnauthorizedException('User not found!');
     }

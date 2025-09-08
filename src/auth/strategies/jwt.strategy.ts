@@ -1,26 +1,25 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
 import { PassportStrategy } from '@nestjs/passport';
-import { Model } from 'mongoose';
 import { Strategy, ExtractJwt } from 'passport-jwt';
-import { User } from 'src/users/schemas/user.schema';
+import { UsersService } from 'src/users/users.service';
+
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(@InjectModel(User.name) private userModel: Model<User>) {
+  constructor(private readonly usersService: UsersService) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       secretOrKey: process.env.JWT_SECRET!,
     });
   }
 
-  async validate(payload: { id: any }) {
-    const { id } = payload;
-    const user = await this.userModel.findById(id);
+  async validate(payload: { id: string }) {
+    const user = await this.usersService.findById(payload.id);
     if (!user) {
       throw new UnauthorizedException(
         'You must be logged in to view this resource.',
       );
     }
+
     return {
       userId: user._id.toString(),
       username: user.username,
